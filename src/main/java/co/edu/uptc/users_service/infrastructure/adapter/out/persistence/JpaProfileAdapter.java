@@ -11,6 +11,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Repository
 @RequiredArgsConstructor
 public class JpaProfileAdapter implements ProfileStore {
@@ -20,6 +22,15 @@ public class JpaProfileAdapter implements ProfileStore {
     @Override
     public PlayerProfile getOrCreate(String externalId) {
         return toDomain(profileAccess.getOrCreate(externalId));
+    }
+
+    @Override
+    public Optional<PlayerProfile> findExisting(String externalId) {
+        try {
+            return userRepository.findByExternalId(externalId).map(this::toDomain);
+        } catch (DataAccessException failure) {
+            throw persistenceFailure(failure);
+        }
     }
 
     @Override

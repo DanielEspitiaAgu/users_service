@@ -86,6 +86,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/users/*/progression").hasRole("SERVICE")
                         .requestMatchers(HttpMethod.GET, "/users/*/solved-cases").hasRole("SERVICE")
                         .requestMatchers(HttpMethod.GET, "/users/*/display-name").hasRole("SERVICE")
+                        .requestMatchers(HttpMethod.GET, "/users/*/public-display-name").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated())
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

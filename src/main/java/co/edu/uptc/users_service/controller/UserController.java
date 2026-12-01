@@ -2,6 +2,7 @@ package co.edu.uptc.users_service.controller;
 
 import co.edu.uptc.users_service.dto.*;
 import co.edu.uptc.users_service.application.port.in.GetOrCreateProfileUseCase;
+import co.edu.uptc.users_service.application.port.in.GetPublicDisplayNameUseCase;
 import co.edu.uptc.users_service.application.port.in.StatsUseCase;
 import co.edu.uptc.users_service.application.port.in.UpdateLanguageUseCase;
 import co.edu.uptc.users_service.application.port.in.UpdateProfileUseCase;
@@ -28,6 +29,7 @@ import java.util.Set;
 public class UserController {
 
     private final GetOrCreateProfileUseCase getOrCreateProfile;
+    private final GetPublicDisplayNameUseCase getPublicDisplayName;
     private final UpdateProfileUseCase updateProfile;
     private final UpdateLanguageUseCase updateLanguage;
     private final UpdateTutorialUseCase updateTutorial;
@@ -94,6 +96,14 @@ public class UserController {
             displayName = "Detective";
         }
         return ResponseEntity.ok(new PublicPlayerDTO(displayName.strip()));
+    }
+
+    @GetMapping("/{id}/public-display-name")
+    @Operation(summary = "Consultar el nombre público de un detective del ranking",
+            description = "Solo devuelve el nombre visible; requiere iniciar sesión y no expone datos de perfil privado.")
+    public ResponseEntity<PublicPlayerDTO> publicDisplayName(@PathVariable String id) {
+        return ResponseEntity.ok(new PublicPlayerDTO(
+                getPublicDisplayName.findExistingDisplayName(id).orElse("Detective")));
     }
 
     @GetMapping("/me/achievements")

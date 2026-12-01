@@ -1,6 +1,7 @@
 package co.edu.uptc.users_service.application.usecase;
 
 import co.edu.uptc.users_service.application.port.in.GetOrCreateProfileUseCase;
+import co.edu.uptc.users_service.application.port.in.GetPublicDisplayNameUseCase;
 import co.edu.uptc.users_service.application.port.in.UpdateLanguageUseCase;
 import co.edu.uptc.users_service.application.port.in.UpdateProfileUseCase;
 import co.edu.uptc.users_service.application.port.in.UpdateTutorialUseCase;
@@ -9,7 +10,9 @@ import co.edu.uptc.users_service.domain.model.PlayerProfile;
 import co.edu.uptc.users_service.domain.model.ProfileIdentityPolicy;
 import co.edu.uptc.users_service.domain.model.ProfileUpdate;
 
-public final class ProfileUseCase implements GetOrCreateProfileUseCase, UpdateProfileUseCase,
+import java.util.Optional;
+
+public final class ProfileUseCase implements GetOrCreateProfileUseCase, GetPublicDisplayNameUseCase, UpdateProfileUseCase,
         UpdateLanguageUseCase, UpdateTutorialUseCase {
     private final ProfileStore profileStore;
 
@@ -21,6 +24,14 @@ public final class ProfileUseCase implements GetOrCreateProfileUseCase, UpdatePr
     public PlayerProfile getOrCreate(String externalId) {
         ProfileIdentityPolicy.requireValid(externalId);
         return profileStore.getOrCreate(externalId);
+    }
+
+    @Override
+    public Optional<String> findExistingDisplayName(String externalId) {
+        ProfileIdentityPolicy.requireValid(externalId);
+        return profileStore.findExisting(externalId)
+                .map(PlayerProfile::name)
+                .map(name -> name == null || name.isBlank() ? "Detective" : name.strip());
     }
 
     @Override
